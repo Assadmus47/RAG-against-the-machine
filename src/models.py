@@ -105,3 +105,17 @@ class Document(BaseModel):
     """Load the raw corpus files into Document objects."""
     file_path: str
     content: str
+    
+class Chunk(BaseModel):
+    """A contiguous piece of a document, used as a retrieval unit.
+
+    Attributes:
+        file_path: Path of the source file, exactly as in the corpus.
+        first_character_index: Index of the first character (inclusive).
+        last_character_index: Index after the last character (exclusive).
+        text: The chunk content, equal to content[first:last].
+    """
+    file_path: str
+    first_character_index: int
+    last_character_index: int
+    text: str
