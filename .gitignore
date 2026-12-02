@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+
+# Data, index and outputs (not committed, per the subject)
+data/
+
+# Model weights / Hugging Face cache, if downloaded locally
+models/
+.cache/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
