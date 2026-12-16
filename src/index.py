@@ -4,6 +4,9 @@ import math
 from collections import Counter
 from typing import Dict, List, Tuple
 
+import pickle
+from pathlib import Path
+
 from .models import Chunk
 from .tokenizer import tokenize
 
@@ -83,3 +86,32 @@ class BM25Index:
             range(len(self.chunks)), key=lambda i: scores[i], reverse=True
         )
         return [(self.chunks[i], scores[i]) for i in order[:max(k, 0)]]
+
+    def save(self, path: str) -> None:
+        """Write the index to a file.
+
+        Args:
+            path: Destination file path.
+        """
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "wb") as f:
+            pickle.dump(self, f)
+    
+    @staticmethod
+    def load(path: str) -> "BM25Index":
+        """Read an index previously written by save.
+
+        Args:
+            path: Path of the saved index.
+
+        Returns:
+            The loaded index.
+
+        Raises:
+            ValueError: If the file does not contain a BM25Index.
+        """
+        with open(path, "rb") as f:
+            index = pickle.load(f)
+        if not isinstance(index, BM25Index):
+            raise ValueError(f"{path} does not contain a BM25Index")
+        return index
