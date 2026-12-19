@@ -1,14 +1,16 @@
 """Command-line interface of the RAG system, exposed with Python Fire."""
 
+import pickle
+from pathlib import Path
 from typing import List
+from pydantic import ValidationError
 
 from tqdm import tqdm
 
 from .chunker import chunk_document
 from .index import BM25Index
 from .loader import load_documents
-from .models import Chunk
-
+from .models import Chunk, MinimalSource, RagDataset, MinimalSearchResults, StudentSearchResults
 
 class RagCLI:
     """Commands of the RAG pipeline."""
@@ -76,3 +78,67 @@ class RagCLI:
                 f"[{chunk.first_character_index}:"
                 f"{chunk.last_character_index}]"
             )
+
+    def search_dataset(
+        self,
+        dataset_path: str,
+        k: int = 5,
+        save_directory: str = "data/output/search_results",
+        index_path: str = "data/processed/index.pkl",
+    ) -> None:
+        """Search every question of a dataset and save the results.
+
+        Args:
+            dataset_path: JSON file containing the questions (RagDataset).
+            k: Number of sources to retrieve per question.
+            save_directory: Directory where the results file is written.
+            index_path: Path of the index built by the index command.
+        """
+        if not isinstance(k, int) or k <= 0:
+            print("Error: k must be a positive integer")
+            return
+        try:
+            text = Path(dataset_path).read_text(encoding="utf-8")
+            dataset = RagDataset.model_validate_json(text)
+        except OSError:
+            print(f"Error: cannot read {dataset_path}")
+            return
+        except ValidationError:
+            print(f"Error: {dataset_path} is not a valid dataset")
+            return
+        try:
+            index = BM25Index.load(index_path)
+        except FileNotFoundError:
+            print(f"Error: {index_path} not found. Run 'index' first.")
+            return
+        except (OSError, ValueError, EOFError, pickle.UnpicklingError):
+            print(f"Error: {index_path} is not a valid index")
+            return
+
+        all_results: List[MinimalSearchResults] = []
+        for q in tqdm(dataset.rag_questions, desc="Searching"):
+            sources = [
+                MinimalSource(
+                    file_path=chunk.file_path,
+                    first_character_index=chunk.first_character_index,
+                    last_character_index=chunk.last_character_index,
+                )
+                for chunk, _ in index.search(q.question, k)
+            ]
+            all_results.append(
+                MinimalSearchResults(
+                    question_id=q.question_id,
+                    question=q.question,
+                    retrieved_sources=sources,
+                )
+            )
+
+        output = StudentSearchResults(search_results=all_results, k=k)
+        out_path = Path(save_directory) / Path(dataset_path).name
+        try:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(output.model_dump_json(indent=2))
+        except OSError:
+            print(f"Error: cannot write {out_path}")
+            return
+        print(f"Saved student_search_results to {out_path}")
