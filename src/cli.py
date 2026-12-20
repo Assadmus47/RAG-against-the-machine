@@ -11,6 +11,7 @@ from .chunker import chunk_document
 from .index import BM25Index
 from .loader import load_documents
 from .models import Chunk, MinimalSource, RagDataset, MinimalSearchResults, StudentSearchResults
+from .evaluate import dataset_recall
 
 class RagCLI:
     """Commands of the RAG pipeline."""
@@ -142,3 +143,32 @@ class RagCLI:
             print(f"Error: cannot write {out_path}")
             return
         print(f"Saved student_search_results to {out_path}")
+
+    def evaluate(
+        self,
+        student_search_results_path: str,
+        dataset_path: str,
+    ) -> None:
+        """Print recall@k of search results against a ground-truth dataset.
+
+        Args:
+            student_search_results_path: File written by search_dataset.
+            dataset_path: Ground-truth dataset (AnsweredQuestions).
+        """
+        try:
+            results = StudentSearchResults.model_validate_json(
+                Path(student_search_results_path).read_text(encoding="utf-8")
+            )
+            gold = RagDataset.model_validate_json(
+                Path(dataset_path).read_text(encoding="utf-8")
+            )
+        except OSError as e:
+            print(f"Error: cannot read file ({e.filename})")
+            return
+        except ValidationError:
+            print("Error: invalid search results or dataset file")
+            return
+        for k in (1, 3, 5, 10):
+            if k <= results.k:
+                recall = dataset_recall(results, gold, k)
+                print(f"Recall@{k}: {recall:.3f}")
