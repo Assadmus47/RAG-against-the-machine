@@ -12,6 +12,7 @@ from .index import BM25Index
 from .loader import load_documents
 from .models import Chunk, MinimalSource, RagDataset, MinimalSearchResults, StudentSearchResults
 from .evaluate import dataset_recall
+from .generator import Generator
 
 class RagCLI:
     """Commands of the RAG pipeline."""
@@ -172,3 +173,33 @@ class RagCLI:
             if k <= results.k:
                 recall = dataset_recall(results, gold, k)
                 print(f"Recall@{k}: {recall:.3f}")
+
+    def answer(
+        self,
+        query: str,
+        k: int = 5,
+        index_path: str = "data/processed/index.pkl",
+    ) -> None:
+        """Answer a single question using the retrieved context.
+
+        Args:
+            query: The question to answer.
+            k: Number of chunks given to the model as context.
+            index_path: Path of the index built by the index command.
+        """
+        if not isinstance(query, str) or not query.strip():
+            print("Error: query must be a non-empty string")
+            return
+        if not isinstance(k, int) or k <= 0:
+            print("Error: k must be a positive integer")
+            return
+        try:
+            index = BM25Index.load(index_path)
+        except FileNotFoundError:
+            print(f"Error: {index_path} not found. Run 'index' first.")
+            return
+        except (OSError, ValueError, EOFError, pickle.UnpicklingError):
+            print(f"Error: {index_path} is not a valid index")
+            return
+        chunks = [chunk for chunk, _ in index.search(query, k)]
+        print(Generator().answer(query, chunks))
