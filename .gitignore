@@ -5,7 +5,7 @@ __pycache__/
 .mypy_cache/
 
 # Data, index and outputs (not committed, per the subject)
-data/
+data
 
 # Model weights / Hugging Face cache, if downloaded locally
 models/
