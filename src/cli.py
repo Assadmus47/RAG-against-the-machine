@@ -2,7 +2,7 @@
 
 import pickle
 from pathlib import Path
-from typing import List
+from typing import List, Dict
 from pydantic import ValidationError
 
 from tqdm import tqdm
@@ -10,7 +10,15 @@ from tqdm import tqdm
 from .chunker import chunk_document
 from .index import BM25Index
 from .loader import load_documents
-from .models import Chunk, MinimalSource, RagDataset, MinimalSearchResults, StudentSearchResults
+from .models import (
+    Chunk,
+    MinimalAnswer,
+    MinimalSearchResults,
+    MinimalSource,
+    RagDataset,
+    StudentSearchResults,
+    StudentSearchResultsAndAnswer,
+)
 from .evaluate import dataset_recall
 from .generator import Generator
 
@@ -203,3 +211,89 @@ class RagCLI:
             return
         chunks = [chunk for chunk, _ in index.search(query, k)]
         print(Generator().answer(query, chunks))
+
+    def answer_dataset(
+        self,
+        student_search_results_path: str,
+        save_directory: str = "data/output/search_results_and_answer",
+        limit: int = 0,
+    ) -> None:
+        """Generate an answer for every question of a search results file.
+
+        Args:
+            student_search_results_path: File written by search_dataset.
+            save_directory: Directory where the answers file is written.
+            limit: If positive, only answer the first `limit` questions.
+        """
+        try:
+            results = StudentSearchResults.model_validate_json(
+                Path(student_search_results_path).read_text(encoding="utf-8")
+            )
+        except OSError:
+            print(f"Error: cannot read {student_search_results_path}")
+            return
+        except ValidationError:
+            print(f"Error: {student_search_results_path} is not valid")
+            return
+        questions = results.search_results
+        if isinstance(limit, int) and limit > 0:
+            questions = questions[:limit]
+        print(f"Loaded {len(questions)} questions")
+
+        generator = Generator()
+        cache: Dict[str, str] = {}
+        answers: List[MinimalAnswer] = []
+        for r in tqdm(questions, desc="Answering"):
+            try:
+                chunks = [
+                    source_to_chunk(s, cache) for s in r.retrieved_sources
+                ]
+            except (OSError, UnicodeDecodeError):
+                chunks = []
+            answers.append(
+                MinimalAnswer(
+                    question_id=r.question_id,
+                    question=r.question,
+                    retrieved_sources=r.retrieved_sources,
+                    answer=generator.answer(r.question, chunks),
+                )
+            )
+
+        output = StudentSearchResultsAndAnswer(
+            search_results=answers, k=results.k
+        )
+        out_path = Path(save_directory) / Path(student_search_results_path).name
+        try:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(output.model_dump_json(indent=2))
+        except OSError:
+            print(f"Error: cannot write {out_path}")
+            return
+        print(f"Saved student_search_results_and_answer to {out_path}")
+
+      
+def source_to_chunk(source: MinimalSource, cache: Dict[str, str]) -> Chunk:
+    """Rebuild a chunk by reading the text a source points to.
+
+    Args:
+        source: The source location (file and character range).
+        cache: File contents already read, keyed by path; updated in place.
+
+    Returns:
+        A chunk holding the source location and its text.
+    """
+    if source.file_path not in cache:
+        cache[source.file_path] = Path(source.file_path).read_text(
+            encoding="utf-8"
+        )
+
+    content = cache[source.file_path]
+    start = source.first_character_index
+    end = source.last_character_index
+
+    return Chunk(
+        file_path=source.file_path,
+        first_character_index=start,
+        last_character_index=end,
+        text=content[start:end],
+    )
