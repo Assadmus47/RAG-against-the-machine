@@ -22,6 +22,7 @@ from .models import (
 from .evaluate import dataset_recall
 from .generator import Generator
 
+
 class RagCLI:
     """Commands of the RAG pipeline."""
 
@@ -54,7 +55,7 @@ class RagCLI:
         index.build(chunks)
         index.save(index_path)
         print(f"Indexed {len(docs)} files into {len(chunks)} chunks")
-    
+
     def search(
         self,
         query: str,
@@ -262,7 +263,8 @@ class RagCLI:
         output = StudentSearchResultsAndAnswer(
             search_results=answers, k=results.k
         )
-        out_path = Path(save_directory) / Path(student_search_results_path).name
+        out_name = Path(student_search_results_path).name
+        out_path = Path(save_directory) / out_name
         try:
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_text(output.model_dump_json(indent=2))
@@ -271,7 +273,7 @@ class RagCLI:
             return
         print(f"Saved student_search_results_and_answer to {out_path}")
 
-      
+
 def source_to_chunk(source: MinimalSource, cache: Dict[str, str]) -> Chunk:
     """Rebuild a chunk by reading the text a source points to.
 

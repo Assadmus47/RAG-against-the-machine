@@ -101,11 +101,19 @@ class StudentSearchResultsAndAnswer(BaseModel):
     search_results: List[MinimalAnswer]
     k: int
 
+
 class Document(BaseModel):
-    """Load the raw corpus files into Document objects."""
+    """A raw corpus file and its full text.
+
+    Attributes:
+        file_path: Path of the file, exactly as in the corpus.
+        content: The whole file content.
+    """
+
     file_path: str
     content: str
-    
+
+
 class Chunk(BaseModel):
     """A contiguous piece of a document, used as a retrieval unit.
 
@@ -115,6 +123,7 @@ class Chunk(BaseModel):
         last_character_index: Index after the last character (exclusive).
         text: The chunk content, equal to content[first:last].
     """
+
     file_path: str
     first_character_index: int
     last_character_index: int

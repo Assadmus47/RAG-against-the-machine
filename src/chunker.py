@@ -1,15 +1,15 @@
 """Split documents into chunks with exact character positions."""
 
-from .models import Document, Chunk
-from typing import List
-from .loader import load_documents
 import re
 from typing import List, Pattern
+
+from .models import Chunk, Document
 
 MD_HEADING: Pattern[str] = re.compile(r"^#{1,6} ", re.MULTILINE)
 PY_BLOCK: Pattern[str] = re.compile(
     r"^(?:@.*\n)*(?:async def|def|class) ", re.MULTILINE
 )
+
 
 def split_by_size(
     doc: Document, start: int, end: int, max_size: int
@@ -41,6 +41,7 @@ def split_by_size(
         )
         pos = chunk_end
     return chunks
+
 
 def _chunk_on_boundaries(
     doc: Document, pattern: Pattern[str], max_size: int

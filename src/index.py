@@ -10,6 +10,7 @@ from pathlib import Path
 from .models import Chunk
 from .tokenizer import tokenize
 
+
 class BM25Index:
     """A BM25 index that ranks chunks by relevance to a query.
 
@@ -79,7 +80,15 @@ class BM25Index:
         return score
 
     def search(self, query: str, k: int) -> List[Tuple[Chunk, float]]:
-        """...docstring inchangée..."""
+        """Return the k chunks that best match a query.
+
+        Args:
+            query: The search query.
+            k: Number of results to return.
+
+        Returns:
+            (chunk, score) pairs sorted by decreasing BM25 score.
+        """
         tokens = tokenize(query)
         scores = [self._score(tokens, i) for i in range(len(self.chunks))]
         order = sorted(
@@ -96,7 +105,7 @@ class BM25Index:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         with open(path, "wb") as f:
             pickle.dump(self, f)
-    
+
     @staticmethod
     def load(path: str) -> "BM25Index":
         """Read an index previously written by save.

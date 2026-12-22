@@ -19,7 +19,7 @@ def tokenize(text: str) -> List[str]:
     words = re.findall(r"[A-Za-z0-9]+", text)
     result = [word.lower() for word in words]
     return result
-    
+
 
 if __name__ == "__main__":
     print(tokenize("def load_LoRA_model(path):"))

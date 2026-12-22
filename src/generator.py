@@ -35,6 +35,7 @@ def build_messages(question: str, chunks: List[Chunk]) -> List[Dict[str, str]]:
         {"role": "user", "content": user_content},
     ]
 
+
 DEFAULT_MODEL = "Qwen/Qwen3-0.6B"
 
 
@@ -84,12 +85,3 @@ class Generator:
         new_tokens = output[0][inputs["input_ids"].shape[1]:]
         answer = self.tokenizer.decode(new_tokens, skip_special_tokens=True)
         return str(answer).strip()
-
-
-# if __name__ == "__main__":
-#     from .index import BM25Index
-
-#     q = "What HTTP endpoint is used to dynamically load a LoRA adapter?"
-#     index = BM25Index.load("data/processed/index.pkl")
-#     found = [c for c, _ in index.search(q, 5)]
-#     print(Generator().answer(q, found))

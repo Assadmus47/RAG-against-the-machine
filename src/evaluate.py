@@ -1,4 +1,5 @@
 """Retrieval evaluation: recall@k with an IoU overlap rule."""
+
 from typing import List
 from .models import (
     AnsweredQuestion,
@@ -6,6 +7,7 @@ from .models import (
     RagDataset,
     StudentSearchResults,
 )
+
 
 def iou(a: MinimalSource, b: MinimalSource) -> float:
     """Compute the intersection over union of two character ranges.
@@ -23,12 +25,13 @@ def iou(a: MinimalSource, b: MinimalSource) -> float:
     s2, e2 = b.first_character_index, b.last_character_index
     intersection = max(0, min(e1, e2) - max(s1, s2))
     union = (e1 - s1) + (e2 - s2) - intersection
-    iou = intersection / union
     if union <= 0:
         return 0.0
     return intersection / union
 
+
 IOU_THRESHOLD = 0.05
+
 
 def question_recall(
     gold: List[MinimalSource], retrieved: List[MinimalSource], k: int
@@ -52,6 +55,7 @@ def question_recall(
             found += 1
     return found / len(gold)
 
+
 def dataset_recall(
     results: StudentSearchResults, gold: RagDataset, k: int
 ) -> float:
@@ -73,9 +77,9 @@ def dataset_recall(
     scores: List[float] = []
     for r in results.search_results:
         if r.question_id in gold_by_id:
-            scores.append(
-                question_recall(gold_by_id[r.question_id], r.retrieved_sources, k)
-            )
+            gold_sources = gold_by_id[r.question_id]
+            retrieved = r.retrieved_sources
+            scores.append(question_recall(gold_sources, retrieved, k))
     if not scores:
         return 0.0
     return sum(scores) / len(scores)
