@@ -53,7 +53,13 @@ class RagCLI:
             chunks.extend(chunk_document(doc, max_chunk_size))
         index = BM25Index()
         index.build(chunks)
-        index.save(index_path)
+
+        try:
+            index.save(index_path)
+        except OSError:
+            print(f"Error: cannot write index to {index_path}")
+            return
+
         print(f"Indexed {len(docs)} files into {len(chunks)} chunks")
 
     def search(
@@ -149,7 +155,7 @@ class RagCLI:
         try:
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_text(output.model_dump_json(indent=2))
-        except OSError:
+        except (OSError, UnicodeDecodeError):
             print(f"Error: cannot write {out_path}")
             return
         print(f"Saved student_search_results to {out_path}")
@@ -174,6 +180,9 @@ class RagCLI:
             )
         except OSError as e:
             print(f"Error: cannot read file ({e.filename})")
+            return
+        except UnicodeDecodeError:
+            print("Error: a file is not valid UTF-8 text")
             return
         except ValidationError:
             print("Error: invalid search results or dataset file")
@@ -230,7 +239,7 @@ class RagCLI:
             results = StudentSearchResults.model_validate_json(
                 Path(student_search_results_path).read_text(encoding="utf-8")
             )
-        except OSError:
+        except (OSError, UnicodeDecodeError):
             print(f"Error: cannot read {student_search_results_path}")
             return
         except ValidationError:
