@@ -16,3 +16,9 @@ models/
 .vscode/
 .idea/
 moulinette
+
+__pycache__/
+*.pyc
+resultat.txt
+robustness_report.txt
+test_robustness.sh

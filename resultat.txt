@@ -1,285 +1,0 @@
-===================== RAG robustness tests =====================
-Temporary files: /tmp/rag_robustness.7A94Gr
-
----------- General CLI ----------
-✅ PASS | no command
-    >      search_dataset
-    >        Search every question of a dataset and save the results.
-✅ PASS | unknown command
-    > For detailed information on this command, run:
-    >   __main__.py --help
-✅ PASS | help flag
-    > DESCRIPTION
-    >     Commands of the RAG pipeline.
-✅ PASS | index help
-    >         Default: 'data/processed/index.pkl'
-    >         Where to write the index.
-
----------- index ----------
-✅ PASS | index: max_chunk_size 0
-    > Error: max_chunk_size must be an integer in [1, 2000]
-✅ PASS | index: max_chunk_size negative
-    > Error: max_chunk_size must be an integer in [1, 2000]
-✅ PASS | index: max_chunk_size too big (5000)
-    > Error: max_chunk_size must be an integer in [1, 2000]
-✅ PASS | index: max_chunk_size text
-    > Error: max_chunk_size must be an integer in [1, 2000]
-✅ PASS | index: max_chunk_size float
-    > Error: max_chunk_size must be an integer in [1, 2000]
-✅ PASS | index: raw_dir missing
-    > Error: no .py or .md file found in /tmp/rag_robustness.7A94Gr/does_not_exist
-✅ PASS | index: raw_dir empty
-    > Error: no .py or .md file found in /tmp/rag_robustness.7A94Gr/empty_dir
-✅ PASS | index: raw_dir is a file
-    > Error: no .py or .md file found in /tmp/rag_robustness.7A94Gr/not_a_dir
-❌ FAIL (traceback) | index: unwritable index_path
-    command: uv run python -m src index --index_path /proc/forbidden/index.pkl
-    |   File "/home/mkacemi/Documents/RAG/.venv/lib/python3.13/site-packages/fire/core.py", line 684, in _CallAndUpdateTrace
-    |     component = fn(*varargs, **kwargs)
-    |   File "/home/mkacemi/Documents/RAG/src/cli.py", line 56, in index
-    |     index.save(index_path)
-    |     ~~~~~~~~~~^^^^^^^^^^^^
-    |   File "/home/mkacemi/Documents/RAG/src/index.py", line 105, in save
-    |     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    |   File "/opt/pyenv/versions/3.13.1/lib/python3.13/pathlib/_local.py", line 727, in mkdir
-    |     self.mkdir(mode, parents=False, exist_ok=exist_ok)
-    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    |   File "/opt/pyenv/versions/3.13.1/lib/python3.13/pathlib/_local.py", line 722, in mkdir
-    |     os.mkdir(self, mode)
-    |     ~~~~~~~~^^^^^^^^^^^^
-    | FileNotFoundError: [Errno 2] No such file or directory: '/proc/forbidden'
-❌ FAIL (traceback) | index: index_path under a file
-    command: uv run python -m src index --index_path /tmp/rag_robustness.7A94Gr/not_a_dir/index.pkl
-    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    |         target=component.__name__)
-    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
-    |   File "/home/mkacemi/Documents/RAG/.venv/lib/python3.13/site-packages/fire/core.py", line 684, in _CallAndUpdateTrace
-    |     component = fn(*varargs, **kwargs)
-    |   File "/home/mkacemi/Documents/RAG/src/cli.py", line 56, in index
-    |     index.save(index_path)
-    |     ~~~~~~~~~~^^^^^^^^^^^^
-    |   File "/home/mkacemi/Documents/RAG/src/index.py", line 105, in save
-    |     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    |   File "/opt/pyenv/versions/3.13.1/lib/python3.13/pathlib/_local.py", line 722, in mkdir
-    |     os.mkdir(self, mode)
-    |     ~~~~~~~~^^^^^^^^^^^^
-    | FileExistsError: [Errno 17] File exists: '/tmp/rag_robustness.7A94Gr/not_a_dir'
-✅ PASS | index: small chunks (100)
-    > Chunking:   0%|          | 0/1941 [00:00<?, ?it/s]Chunking:  22%|██▏       | 432/1941 [00:00<00:00, 3325.64it/s]Chunking:  45%|████�
-    > Indexed 1941 files into 206274 chunks
-✅ PASS | index: normal (rebuild default index)
-    > Chunking:   0%|          | 0/1941 [00:00<?, ?it/s]Chunking: 100%|██████████| 1941/1941 [00:00<00:00, 20290.47it/s]
-    > Indexed 1941 files into 17968 chunks
-
----------- search ----------
-✅ PASS | search: normal
-    >  12.57  data/raw/vllm-0.10.1/docs/features/lora.md [0:2000]
-    >  12.02  data/raw/vllm-0.10.1/docs/models/extensions/tensorizer.md [1040:2050]
-✅ PASS | search: empty query
-    > Error: query must be a non-empty string
-✅ PASS | search: spaces only
-    > Error: query must be a non-empty string
-✅ PASS | search: no query argument
-    > For detailed information on this command, run:
-    >   __main__.py search --help
-✅ PASS | search: punctuation only
-    >   0.00  data/raw/vllm-0.10.1/setup.py [1894:2040]
-    >   0.00  data/raw/vllm-0.10.1/setup.py [2040:2116]
-✅ PASS | search: unknown words
-    >   0.00  data/raw/vllm-0.10.1/setup.py [1894:2040]
-    >   0.00  data/raw/vllm-0.10.1/setup.py [2040:2116]
-✅ PASS | search: unicode / accents
-    >   0.00  data/raw/vllm-0.10.1/setup.py [1894:2040]
-    >   0.00  data/raw/vllm-0.10.1/setup.py [2040:2116]
-❌ FAIL (traceback) | search: very long query
-    command: uv run python -m src search lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora lora  --k 5
-    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    |         remaining_args, metadata)
-    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
-    |   File "/home/mkacemi/Documents/RAG/.venv/lib/python3.13/site-packages/fire/core.py", line 798, in _ParseArgs
-    |     value = _ParseValue(value, index, arg, metadata)
-    |   File "/home/mkacemi/Documents/RAG/.venv/lib/python3.13/site-packages/fire/core.py", line 988, in _ParseValue
-    |     return parse_fn(value)
-    |   File "/home/mkacemi/Documents/RAG/.venv/lib/python3.13/site-packages/fire/parser.py", line 73, in DefaultParseValue
-    |     return _LiteralEval(value)
-    |   File "/home/mkacemi/Documents/RAG/.venv/lib/python3.13/site-packages/fire/parser.py", line 98, in _LiteralEval
-    |     root = ast.parse(value, mode='eval')
-    |   File "/opt/pyenv/versions/3.13.1/lib/python3.13/ast.py", line 54, in parse
-    |     return compile(source, filename, mode, flags,
-    |                    _feature_version=feature_version, optimize=optimize)
-    | MemoryError: Parser stack overflowed - Python source too complex to parse
-✅ PASS | search: number query
-    > Error: query must be a non-empty string
-✅ PASS | search: k 0
-    > Error: k must be a positive integer
-✅ PASS | search: k negative
-    > Error: k must be a positive integer
-✅ PASS | search: k text
-    > Error: k must be a positive integer
-✅ PASS | search: k float
-    > Error: k must be a positive integer
-✅ PASS | search: k 1
-    >   6.36  data/raw/vllm-0.10.1/vllm/v1/worker/lora_model_runner_mixin.py [4860:6860]
-✅ PASS | search: k huge (100000)
-    >   0.00  data/raw/vllm-0.10.1/csrc/quantization/cutlass_w8a8/Epilogues.md [3437:4539]
-    >   0.00  data/raw/vllm-0.10.1/csrc/quantization/cutlass_w8a8/Epilogues.md [4539:5680]
-✅ PASS | search: missing index
-    > Error: /tmp/rag_robustness.7A94Gr/nope.pkl not found. Run 'index' first.
-✅ PASS | search: fake index file
-    > Error: /tmp/rag_robustness.7A94Gr/fake_index.pkl is not a valid index
-✅ PASS | search: empty index file
-    > Error: /tmp/rag_robustness.7A94Gr/empty_file.pkl is not a valid index
-✅ PASS | search: index path is a directory
-    > Error: /tmp/rag_robustness.7A94Gr/empty_dir is not a valid index
-✅ PASS | search: index is a JSON file
-    > Error: data/datasets/UnansweredQuestions/dataset_docs_public.json is not a valid index
-
----------- search_dataset ----------
-✅ PASS | search_dataset: normal
-    > Searching:   0%|          | 0/100 [00:00<?, ?it/s]Searching:   3%|▎         | 3/100 [00:00<00:04, 22.16it/s]Searching:   6%|▌         | 6/100 [
-    > Saved student_search_results to /tmp/rag_robustness.7A94Gr/out/sd/dataset_docs_public.json
-✅ PASS | search_dataset: no arguments
-    > For detailed information on this command, run:
-    >   __main__.py search_dataset --help
-✅ PASS | search_dataset: missing file
-    > Error: cannot read /tmp/rag_robustness.7A94Gr/nope.json
-✅ PASS | search_dataset: not JSON
-    > Error: /tmp/rag_robustness.7A94Gr/broken.json is not a valid dataset
-❌ FAIL (traceback) | search_dataset: binary file
-    command: uv run python -m src search_dataset --dataset_path /tmp/rag_robustness.7A94Gr/binary.json
-    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    |         target=component.__name__)
-    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
-    |   File "/home/mkacemi/Documents/RAG/.venv/lib/python3.13/site-packages/fire/core.py", line 684, in _CallAndUpdateTrace
-    |     component = fn(*varargs, **kwargs)
-    |   File "/home/mkacemi/Documents/RAG/src/cli.py", line 112, in search_dataset
-    |     text = Path(dataset_path).read_text(encoding="utf-8")
-    |   File "/opt/pyenv/versions/3.13.1/lib/python3.13/pathlib/_local.py", line 546, in read_text
-    |     return PathBase.read_text(self, encoding, errors, newline)
-    |            ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    |   File "/opt/pyenv/versions/3.13.1/lib/python3.13/pathlib/_abc.py", line 633, in read_text
-    |     return f.read()
-    |            ~~~~~~^^
-    |   File "<frozen codecs>", line 325, in decode
-    | UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
-✅ PASS | search_dataset: empty object {}
-    > Error: /tmp/rag_robustness.7A94Gr/empty_object.json is not a valid dataset
-✅ PASS | search_dataset: JSON array
-    > Error: /tmp/rag_robustness.7A94Gr/array.json is not a valid dataset
-✅ PASS | search_dataset: wrong types
-    > Error: /tmp/rag_robustness.7A94Gr/bad_types.json is not a valid dataset
-✅ PASS | search_dataset: no questions
-    > Searching: 0it [00:00, ?it/s]Searching: 0it [00:00, ?it/s]
-    > Saved student_search_results to /tmp/rag_robustness.7A94Gr/out/sd2/no_questions.json
-✅ PASS | search_dataset: empty question text
-    > Searching:   0%|          | 0/1 [00:00<?, ?it/s]Searching: 100%|██████████| 1/1 [00:00<00:00, 446.82it/s]
-    > Saved student_search_results to /tmp/rag_robustness.7A94Gr/out/sd3/empty_question.json
-✅ PASS | search_dataset: README as dataset
-    > Error: README.md is not a valid dataset
-✅ PASS | search_dataset: directory as dataset
-    > Error: cannot read /tmp/rag_robustness.7A94Gr/empty_dir
-✅ PASS | search_dataset: k 0
-    > Error: k must be a positive integer
-✅ PASS | search_dataset: k negative
-    > Error: k must be a positive integer
-✅ PASS | search_dataset: k text
-    > Error: k must be a positive integer
-✅ PASS | search_dataset: missing index
-    > Error: /tmp/rag_robustness.7A94Gr/nope.pkl not found. Run 'index' first.
-✅ PASS | search_dataset: fake index
-    > Error: /tmp/rag_robustness.7A94Gr/fake_index.pkl is not a valid index
-✅ PASS | search_dataset: save_directory is a file
-    > Searching:   0%|          | 0/100 [00:00<?, ?it/s]Searching:   3%|▎         | 3/100 [00:00<00:04, 22.20it/s]Searching:   6%|▌         | 6/100 [
-    > Error: cannot write /tmp/rag_robustness.7A94Gr/not_a_dir/dataset_docs_public.json
-✅ PASS | search_dataset: unwritable save_directory
-    > Searching:   0%|          | 0/100 [00:00<?, ?it/s]Searching:   3%|▎         | 3/100 [00:00<00:04, 21.87it/s]Searching:   6%|▌         | 6/100 [
-    > Error: cannot write /proc/forbidden/dataset_docs_public.json
-
----------- evaluate ----------
-✅ PASS | evaluate: normal
-    > Recall@3: 0.770
-    > Recall@5: 0.810
-✅ PASS | evaluate: no arguments
-    > For detailed information on this command, run:
-    >   __main__.py evaluate --help
-✅ PASS | evaluate: missing results
-    > Error: cannot read file (/tmp/rag_robustness.7A94Gr/nope.json)
-✅ PASS | evaluate: missing dataset
-    > Error: cannot read file (/tmp/rag_robustness.7A94Gr/nope.json)
-✅ PASS | evaluate: broken results JSON
-    > Error: invalid search results or dataset file
-✅ PASS | evaluate: broken dataset JSON
-    > Error: invalid search results or dataset file
-✅ PASS | evaluate: files swapped
-    > Error: invalid search results or dataset file
-✅ PASS | evaluate: empty results
-    > Recall@3: 0.000
-    > Recall@5: 0.000
-✅ PASS | evaluate: dataset without answers
-    > Recall@3: 0.000
-    > Recall@5: 0.000
-✅ PASS | evaluate: no questions in dataset
-    > Recall@3: 0.000
-    > Recall@5: 0.000
-
----------- answer (input errors) ----------
-✅ PASS | answer: empty query
-    > Error: query must be a non-empty string
-✅ PASS | answer: spaces only
-    > Error: query must be a non-empty string
-✅ PASS | answer: no query argument
-    > For detailed information on this command, run:
-    >   __main__.py answer --help
-✅ PASS | answer: k 0
-    > Error: k must be a positive integer
-✅ PASS | answer: k text
-    > Error: k must be a positive integer
-✅ PASS | answer: missing index
-    > Error: /tmp/rag_robustness.7A94Gr/nope.pkl not found. Run 'index' first.
-✅ PASS | answer: fake index
-    > Error: /tmp/rag_robustness.7A94Gr/fake_index.pkl is not a valid index
-
----------- answer_dataset (input errors) ----------
-✅ PASS | answer_dataset: no arguments
-    > For detailed information on this command, run:
-    >   __main__.py answer_dataset --help
-✅ PASS | answer_dataset: missing file
-    > Error: cannot read /tmp/rag_robustness.7A94Gr/nope.json
-✅ PASS | answer_dataset: not JSON
-    > Error: /tmp/rag_robustness.7A94Gr/broken.json is not valid
-✅ PASS | answer_dataset: README
-    > Error: README.md is not valid
-✅ PASS | answer_dataset: question dataset instead of results
-    > Error: data/datasets/UnansweredQuestions/dataset_docs_public.json is not valid
-
----------- slow tests: these load Qwen (about 1 min each) ----------
-✅ PASS | answer: normal
-    > Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 19038.86it/s]
-    > The HTTP endpoint used to dynamically load a LoRA adapter is `/v1/load_lora_adapter`.
-✅ PASS | answer: unknown words
-    > Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 20375.65it/s]
-    > The provided context includes code related to cleaning Python package requirements and setup files for vLLM, but the question "xyzqwerty blorpfoo" doe
-✅ PASS | answer_dataset: empty results
-    > Answering: 0it [00:00, ?it/s]Answering: 0it [00:00, ?it/s]
-    > Saved student_search_results_and_answer to /tmp/rag_robustness.7A94Gr/out/ad1/no_results.json
-✅ PASS | answer_dataset: source file missing
-    > Answering:   0%|          | 0/1 [00:00<?, ?it/s]Answering: 100%|██████████| 1/1 [00:01<00:00,  1.94s/it]Answering: 100%|██�
-    > Saved student_search_results_and_answer to /tmp/rag_robustness.7A94Gr/out/ad2/missing_source.json
-✅ PASS | answer_dataset: limit 1
-    > Answering:   0%|          | 0/1 [00:00<?, ?it/s]Answering: 100%|██████████| 1/1 [00:15<00:00, 15.18s/it]Answering: 100%|██�
-    > Saved student_search_results_and_answer to /tmp/rag_robustness.7A94Gr/out/ad3/dataset_docs_public.json
-✅ PASS | answer_dataset: unwritable save_directory
-    > Answering: 0it [00:00, ?it/s]Answering: 0it [00:00, ?it/s]
-    > Error: cannot write /proc/forbidden/no_results.json
-
-========================== SUMMARY ==========================
-Passed: 79
-Failed: 4
-Failed tests:
-  - index: unwritable index_path
-  - index: index_path under a file
-  - search: very long query
-  - search_dataset: binary file
-Full report saved to robustness_report.txt

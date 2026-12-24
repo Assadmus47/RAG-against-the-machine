@@ -1,222 +1,0 @@
-===================== RAG robustness tests =====================
-Temporary files: /tmp/rag_robustness.qcGZs0
-
----------- General CLI ----------
-✅ PASS | no command
-    >      search_dataset
-    >        Search every question of a dataset and save the results.
-✅ PASS | unknown command
-    > For detailed information on this command, run:
-    >   __main__.py --help
-✅ PASS | help flag
-    > DESCRIPTION
-    >     Commands of the RAG pipeline.
-✅ PASS | index help
-    >         Default: 'data/processed/index.pkl'
-    >         Where to write the index.
-
----------- index ----------
-✅ PASS | index: max_chunk_size 0
-    > Error: max_chunk_size must be an integer in [1, 2000]
-✅ PASS | index: max_chunk_size negative
-    > Error: max_chunk_size must be an integer in [1, 2000]
-✅ PASS | index: max_chunk_size too big (5000)
-    > Error: max_chunk_size must be an integer in [1, 2000]
-✅ PASS | index: max_chunk_size text
-    > Error: max_chunk_size must be an integer in [1, 2000]
-✅ PASS | index: max_chunk_size float
-    > Error: max_chunk_size must be an integer in [1, 2000]
-✅ PASS | index: raw_dir missing
-    > Error: no .py or .md file found in /tmp/rag_robustness.qcGZs0/does_not_exist
-✅ PASS | index: raw_dir empty
-    > Error: no .py or .md file found in /tmp/rag_robustness.qcGZs0/empty_dir
-✅ PASS | index: raw_dir is a file
-    > Error: no .py or .md file found in /tmp/rag_robustness.qcGZs0/not_a_dir
-✅ PASS | index: unwritable index_path
-    > Chunking:   0%|          | 0/1941 [00:00<?, ?it/s]Chunking: 100%|██████████| 1941/1941 [00:00<00:00, 20487.05it/s]
-    > Error: cannot write index to /proc/forbidden/index.pkl
-✅ PASS | index: index_path under a file
-    > Chunking:   0%|          | 0/1941 [00:00<?, ?it/s]Chunking: 100%|██████████| 1941/1941 [00:00<00:00, 20287.84it/s]
-    > Error: cannot write index to /tmp/rag_robustness.qcGZs0/not_a_dir/index.pkl
-✅ PASS | index: small chunks (100)
-    > Chunking:   0%|          | 0/1941 [00:00<?, ?it/s]Chunking:  22%|██▏       | 432/1941 [00:00<00:00, 3301.96it/s]Chunking:  45%|████�
-    > Indexed 1941 files into 206274 chunks
-✅ PASS | index: normal (rebuild default index)
-    > Chunking:   0%|          | 0/1941 [00:00<?, ?it/s]Chunking: 100%|██████████| 1941/1941 [00:00<00:00, 20142.32it/s]
-    > Indexed 1941 files into 17968 chunks
-
----------- search ----------
-✅ PASS | search: normal
-    >  12.57  data/raw/vllm-0.10.1/docs/features/lora.md [0:2000]
-    >  12.02  data/raw/vllm-0.10.1/docs/models/extensions/tensorizer.md [1040:2050]
-✅ PASS | search: empty query
-    > Error: query must be a non-empty string
-✅ PASS | search: spaces only
-    > Error: query must be a non-empty string
-✅ PASS | search: no query argument
-    > For detailed information on this command, run:
-    >   __main__.py search --help
-✅ PASS | search: punctuation only
-    >   0.00  data/raw/vllm-0.10.1/setup.py [1894:2040]
-    >   0.00  data/raw/vllm-0.10.1/setup.py [2040:2116]
-✅ PASS | search: unknown words
-    >   0.00  data/raw/vllm-0.10.1/setup.py [1894:2040]
-    >   0.00  data/raw/vllm-0.10.1/setup.py [2040:2116]
-✅ PASS | search: unicode / accents
-    >   0.00  data/raw/vllm-0.10.1/setup.py [1894:2040]
-    >   0.00  data/raw/vllm-0.10.1/setup.py [2040:2116]
-✅ PASS | search: very long query
-    > Error: MemoryError: Parser stack overflowed - Python source too complex to parse
-✅ PASS | search: number query
-    > Error: query must be a non-empty string
-✅ PASS | search: k 0
-    > Error: k must be a positive integer
-✅ PASS | search: k negative
-    > Error: k must be a positive integer
-✅ PASS | search: k text
-    > Error: k must be a positive integer
-✅ PASS | search: k float
-    > Error: k must be a positive integer
-✅ PASS | search: k 1
-    >   6.36  data/raw/vllm-0.10.1/vllm/v1/worker/lora_model_runner_mixin.py [4860:6860]
-✅ PASS | search: k huge (100000)
-    >   0.00  data/raw/vllm-0.10.1/csrc/quantization/cutlass_w8a8/Epilogues.md [3437:4539]
-    >   0.00  data/raw/vllm-0.10.1/csrc/quantization/cutlass_w8a8/Epilogues.md [4539:5680]
-✅ PASS | search: missing index
-    > Error: /tmp/rag_robustness.qcGZs0/nope.pkl not found. Run 'index' first.
-✅ PASS | search: fake index file
-    > Error: /tmp/rag_robustness.qcGZs0/fake_index.pkl is not a valid index
-✅ PASS | search: empty index file
-    > Error: /tmp/rag_robustness.qcGZs0/empty_file.pkl is not a valid index
-✅ PASS | search: index path is a directory
-    > Error: /tmp/rag_robustness.qcGZs0/empty_dir is not a valid index
-✅ PASS | search: index is a JSON file
-    > Error: data/datasets/UnansweredQuestions/dataset_docs_public.json is not a valid index
-
----------- search_dataset ----------
-✅ PASS | search_dataset: normal
-    > Searching:   0%|          | 0/100 [00:00<?, ?it/s]Searching:   3%|▎         | 3/100 [00:00<00:04, 22.09it/s]Searching:   6%|▌         | 6/100 [
-    > Saved student_search_results to /tmp/rag_robustness.qcGZs0/out/sd/dataset_docs_public.json
-✅ PASS | search_dataset: no arguments
-    > For detailed information on this command, run:
-    >   __main__.py search_dataset --help
-✅ PASS | search_dataset: missing file
-    > Error: cannot read /tmp/rag_robustness.qcGZs0/nope.json
-✅ PASS | search_dataset: not JSON
-    > Error: /tmp/rag_robustness.qcGZs0/broken.json is not a valid dataset
-✅ PASS | search_dataset: binary file
-    > Error: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
-✅ PASS | search_dataset: empty object {}
-    > Error: /tmp/rag_robustness.qcGZs0/empty_object.json is not a valid dataset
-✅ PASS | search_dataset: JSON array
-    > Error: /tmp/rag_robustness.qcGZs0/array.json is not a valid dataset
-✅ PASS | search_dataset: wrong types
-    > Error: /tmp/rag_robustness.qcGZs0/bad_types.json is not a valid dataset
-✅ PASS | search_dataset: no questions
-    > Searching: 0it [00:00, ?it/s]Searching: 0it [00:00, ?it/s]
-    > Saved student_search_results to /tmp/rag_robustness.qcGZs0/out/sd2/no_questions.json
-✅ PASS | search_dataset: empty question text
-    > Searching:   0%|          | 0/1 [00:00<?, ?it/s]Searching: 100%|██████████| 1/1 [00:00<00:00, 440.62it/s]
-    > Saved student_search_results to /tmp/rag_robustness.qcGZs0/out/sd3/empty_question.json
-✅ PASS | search_dataset: README as dataset
-    > Error: README.md is not a valid dataset
-✅ PASS | search_dataset: directory as dataset
-    > Error: cannot read /tmp/rag_robustness.qcGZs0/empty_dir
-✅ PASS | search_dataset: k 0
-    > Error: k must be a positive integer
-✅ PASS | search_dataset: k negative
-    > Error: k must be a positive integer
-✅ PASS | search_dataset: k text
-    > Error: k must be a positive integer
-✅ PASS | search_dataset: missing index
-    > Error: /tmp/rag_robustness.qcGZs0/nope.pkl not found. Run 'index' first.
-✅ PASS | search_dataset: fake index
-    > Error: /tmp/rag_robustness.qcGZs0/fake_index.pkl is not a valid index
-✅ PASS | search_dataset: save_directory is a file
-    > Searching:   0%|          | 0/100 [00:00<?, ?it/s]Searching:   3%|▎         | 3/100 [00:00<00:04, 21.63it/s]Searching:   6%|▌         | 6/100 [
-    > Error: cannot write /tmp/rag_robustness.qcGZs0/not_a_dir/dataset_docs_public.json
-✅ PASS | search_dataset: unwritable save_directory
-    > Searching:   0%|          | 0/100 [00:00<?, ?it/s]Searching:   3%|▎         | 3/100 [00:00<00:04, 22.35it/s]Searching:   6%|▌         | 6/100 [
-    > Error: cannot write /proc/forbidden/dataset_docs_public.json
-
----------- evaluate ----------
-✅ PASS | evaluate: normal
-    > Recall@3: 0.770
-    > Recall@5: 0.810
-✅ PASS | evaluate: no arguments
-    > For detailed information on this command, run:
-    >   __main__.py evaluate --help
-✅ PASS | evaluate: missing results
-    > Error: cannot read file (/tmp/rag_robustness.qcGZs0/nope.json)
-✅ PASS | evaluate: missing dataset
-    > Error: cannot read file (/tmp/rag_robustness.qcGZs0/nope.json)
-✅ PASS | evaluate: broken results JSON
-    > Error: invalid search results or dataset file
-✅ PASS | evaluate: broken dataset JSON
-    > Error: invalid search results or dataset file
-✅ PASS | evaluate: files swapped
-    > Error: invalid search results or dataset file
-✅ PASS | evaluate: empty results
-    > Recall@3: 0.000
-    > Recall@5: 0.000
-✅ PASS | evaluate: dataset without answers
-    > Recall@3: 0.000
-    > Recall@5: 0.000
-✅ PASS | evaluate: no questions in dataset
-    > Recall@3: 0.000
-    > Recall@5: 0.000
-
----------- answer (input errors) ----------
-✅ PASS | answer: empty query
-    > Error: query must be a non-empty string
-✅ PASS | answer: spaces only
-    > Error: query must be a non-empty string
-✅ PASS | answer: no query argument
-    > For detailed information on this command, run:
-    >   __main__.py answer --help
-✅ PASS | answer: k 0
-    > Error: k must be a positive integer
-✅ PASS | answer: k text
-    > Error: k must be a positive integer
-✅ PASS | answer: missing index
-    > Error: /tmp/rag_robustness.qcGZs0/nope.pkl not found. Run 'index' first.
-✅ PASS | answer: fake index
-    > Error: /tmp/rag_robustness.qcGZs0/fake_index.pkl is not a valid index
-
----------- answer_dataset (input errors) ----------
-✅ PASS | answer_dataset: no arguments
-    > For detailed information on this command, run:
-    >   __main__.py answer_dataset --help
-✅ PASS | answer_dataset: missing file
-    > Error: cannot read /tmp/rag_robustness.qcGZs0/nope.json
-✅ PASS | answer_dataset: not JSON
-    > Error: /tmp/rag_robustness.qcGZs0/broken.json is not valid
-✅ PASS | answer_dataset: README
-    > Error: README.md is not valid
-✅ PASS | answer_dataset: question dataset instead of results
-    > Error: data/datasets/UnansweredQuestions/dataset_docs_public.json is not valid
-
----------- slow tests: these load Qwen (about 1 min each) ----------
-✅ PASS | answer: normal
-    > Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 17840.29it/s]
-    > The HTTP endpoint used to dynamically load a LoRA adapter is `/v1/load_lora_adapter`.
-✅ PASS | answer: unknown words
-    > Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 11565.52it/s]
-    > The code provided contains Python scripts and setup files for a version of vLLM, which are used to manage dependencies and build tools. The context in
-✅ PASS | answer_dataset: empty results
-    > Answering: 0it [00:00, ?it/s]Answering: 0it [00:00, ?it/s]
-    > Saved student_search_results_and_answer to /tmp/rag_robustness.qcGZs0/out/ad1/no_results.json
-✅ PASS | answer_dataset: source file missing
-    > Answering:   0%|          | 0/1 [00:00<?, ?it/s]Answering: 100%|██████████| 1/1 [00:00<00:00,  1.14it/s]Answering: 100%|██�
-    > Saved student_search_results_and_answer to /tmp/rag_robustness.qcGZs0/out/ad2/missing_source.json
-✅ PASS | answer_dataset: limit 1
-    > Answering:   0%|          | 0/1 [00:00<?, ?it/s]Answering: 100%|██████████| 1/1 [00:15<00:00, 15.10s/it]Answering: 100%|██�
-    > Saved student_search_results_and_answer to /tmp/rag_robustness.qcGZs0/out/ad3/dataset_docs_public.json
-✅ PASS | answer_dataset: unwritable save_directory
-    > Answering: 0it [00:00, ?it/s]Answering: 0it [00:00, ?it/s]
-    > Error: cannot write /proc/forbidden/no_results.json
-
-========================== SUMMARY ==========================
-Passed: 83
-Failed: 0
-Full report saved to robustness_report.txt
