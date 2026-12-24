@@ -16,7 +16,7 @@ def load_documents(raw_dir: str) -> List[Document]:
     """
     result: List[Document] = []
 
-    for ext in ("*.py", "*.md"):
+    for ext in ("*.py", "*.md", "*.txt"):
         for file_path in Path(raw_dir).rglob(ext):
             try:
                 content = file_path.read_text(encoding="utf-8")
