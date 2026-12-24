@@ -232,6 +232,10 @@ that a lexical method cannot always connect to the question words.
 - **Qwen3's thinking mode**: by default the model writes its reasoning before
   answering, which polluted answers and slowed generation; it is disabled through the
   chat template.
+- **CamelCase splitting experiment**: also splitting CamelCase identifiers raised
+  code Recall@5 from 0.556 to 0.677, but lowered docs Recall@5 from 0.810 to 0.780,
+  below the 0.80 threshold. I kept the original tokenizer; applying the split only
+  to Python chunks would be the next thing to try.
 
 ## Resources
 
