@@ -46,7 +46,13 @@ class BM25Index:
             chunks: The chunks to index.
         """
         self.chunks = chunks
-        self.term_freqs = [Counter(tokenize(c.text)) for c in chunks]
+        self.term_freqs = [
+            Counter(
+                (tokenize(c.file_path) if c.file_path.endswith(".py") else [])
+                + tokenize(c.text)
+            )
+            for c in chunks
+        ]
 
         doc_freq: Counter[str] = Counter()
         for tf in self.term_freqs:
