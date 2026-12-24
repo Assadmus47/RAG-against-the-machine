@@ -2,7 +2,7 @@ from .models import Document
 from pathlib import Path
 from typing import List
 
-EXCLUDED_TOP_DIRS = {"tests", "benchmarks"}
+EXCLUDED_TOP_DIRS = {"tests", "benchmarks", "examples", "tools"}
 
 def load_documents(raw_dir: str) -> List[Document]:
     """Load every Python and Markdown file found under a directory.
