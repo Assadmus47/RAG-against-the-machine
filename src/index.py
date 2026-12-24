@@ -9,6 +9,7 @@ from typing import Dict, List, Tuple
 from .models import Chunk
 from .tokenizer import tokenize
 
+
 class BM25Index:
     """A BM25 index that ranks chunks by relevance to a query.
 
