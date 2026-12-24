@@ -14,4 +14,3 @@ except KeyboardInterrupt:
 except Exception as e:
     print(f"Error: {type(e).__name__}: {e}")
     sys.exit(1)
-
