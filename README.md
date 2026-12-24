@@ -213,6 +213,9 @@ that a lexical method cannot always connect to the question words.
   its file path.
 - **One `Generator` instance per dataset run**: the model is loaded once, then reused
   for every question.
+- **Context budget**: chunks are added to the prompt best first until a budget of
+  8,000 characters (about 2,000 tokens) is reached, so the context stays within
+  the model's token limits and generation stays fast on CPU.
 
 ## Challenges faced
 
