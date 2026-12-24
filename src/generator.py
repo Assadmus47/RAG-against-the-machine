@@ -6,6 +6,8 @@ from .models import Chunk
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+MAX_CONTEXT_CHARS = 8000
+
 SYSTEM_PROMPT = (
     "You answer questions about the vLLM codebase. "
     "Use only the provided context. "
@@ -13,30 +15,40 @@ SYSTEM_PROMPT = (
     "Answer in a few sentences."
 )
 
+DEFAULT_MODEL = "Qwen/Qwen3-0.6B"
 
-def build_messages(question: str, chunks: List[Chunk]) -> List[Dict[str, str]]:
+
+def build_messages(
+    question: str,
+    chunks: List[Chunk],
+    max_context_chars: int = MAX_CONTEXT_CHARS,
+) -> List[Dict[str, str]]:
     """Build the chat messages sent to the model.
 
     Args:
         question: The user question.
         chunks: The retrieved chunks, best first.
+        max_context_chars: Character budget for the context; chunks are
+        added best first and stop before the budget is exceeded.
 
     Returns:
         The chat messages: a system instruction and a user turn
         containing the context and the question.
     """
     parts: List[str] = []
+    used = 0
     for i, chunk in enumerate(chunks, start=1):
-        parts.append(f"[Source {i}: {chunk.file_path}]\n{chunk.text}")
+        part = f"[Source {i}: {chunk.file_path}]\n{chunk.text}"
+        if used + len(part) > max_context_chars:
+            break
+        parts.append(part)
+        used += len(part)
     context = "\n\n".join(parts)
     user_content = f"Context:\n{context}\n\nQuestion: {question}"
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_content},
     ]
-
-
-DEFAULT_MODEL = "Qwen/Qwen3-0.6B"
 
 
 class Generator:
