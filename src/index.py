@@ -1,15 +1,13 @@
 """BM25 lexical index over document chunks."""
 
 import math
-from collections import Counter
-from typing import Dict, List, Tuple
-
 import pickle
+from collections import Counter
 from pathlib import Path
+from typing import Dict, List, Tuple
 
 from .models import Chunk
 from .tokenizer import tokenize
-
 
 class BM25Index:
     """A BM25 index that ranks chunks by relevance to a query.
@@ -24,7 +22,7 @@ class BM25Index:
         b: Length normalization parameter.
     """
 
-    def __init__(self, k1: float = 1.5, b: float = 0.75) -> None:
+    def __init__(self, k1: float = 2.0, b: float = 0.75) -> None:
         """Create an empty index.
 
         Args:
@@ -47,11 +45,7 @@ class BM25Index:
         """
         self.chunks = chunks
         self.term_freqs = [
-            Counter(
-                (tokenize(c.file_path) if c.file_path.endswith(".py") else [])
-                + tokenize(c.text)
-            )
-            for c in chunks
+            Counter(self._extra_tokens(c) + tokenize(c.text)) for c in chunks
         ]
 
         doc_freq: Counter[str] = Counter()
@@ -130,3 +124,20 @@ class BM25Index:
         if not isinstance(index, BM25Index):
             raise ValueError(f"{path} does not contain a BM25Index")
         return index
+
+    @staticmethod
+    def _extra_tokens(chunk: Chunk) -> List[str]:
+        """Return extra tokens describing where a chunk comes from.
+
+        Python chunks get the words of their full path; other chunks get
+        no extra tokens.
+
+        Args:
+            chunk: The chunk to describe.
+
+        Returns:
+            The extra tokens to index with the chunk text.
+        """
+        if chunk.file_path.endswith(".py"):
+            return tokenize(chunk.file_path)
+        return []
